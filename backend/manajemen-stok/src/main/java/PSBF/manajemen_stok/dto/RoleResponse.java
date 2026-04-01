@@ -2,17 +2,17 @@ package PSBF.manajemen_stok.dto;
 
 public class RoleResponse {
 
-    private final Integer id;
+    private final Long id;
     private final String namaRole;
     private final String deskripsi;
 
-    public RoleResponse(Integer id, String namaRole, String deskripsi) {
+    public RoleResponse(Long id, String namaRole, String deskripsi) {
         this.id = id;
         this.namaRole = namaRole;
         this.deskripsi = deskripsi;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 

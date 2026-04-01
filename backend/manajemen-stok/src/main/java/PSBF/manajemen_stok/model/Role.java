@@ -11,7 +11,7 @@ public class Role {
 
     @Id
     @Column(name = "id_role")
-    private Integer id;
+    private Long id;
 
     @Column(name = "nama_role", nullable = false, unique = true, length = 50)
     private String namaRole;
@@ -19,11 +19,11 @@ public class Role {
     @Column(name = "deskripsi")
     private String deskripsi;
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(Long id) {
         this.id = id;
     }
 

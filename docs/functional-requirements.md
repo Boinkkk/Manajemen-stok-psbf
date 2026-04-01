@@ -27,3 +27,18 @@
 - FR-13: Sistem harus mendukung pencatatan batch produk.
 - FR-14: Sistem harus mendukung pencatatan tanggal kedaluwarsa.
 
+### Manajemen Supplier atau Produsen
+- FR-15: Sistem harus menyediakan fitur untuk menambahkan data supplier.
+- FR-16: Sistem harus menyediakan fitur untuk mengubah data supplier.
+- FR-17: Sistem harus menyediakan fitur untuk menghapus data supplier.
+- FR-18: Sistem harus menyimpan informasi supplier (nama, alamat, kontak).
+- FR-19: Sistem harus menampilkan riwayat transaksi stok masuk berdasarkan supplier.
+
+### Manajemen Distributor atau Agen
+- FR-20: Sistem harus menyediakan fitur untuk menambahkan data distributor.
+- FR-21: Sistem harus menyediakan fitur untuk mengubah data distributor.
+- FR-22: Sistem harus menyediakan fitur untuk menghapus data distributor.
+- FR-23: Sistem harus menyimpan informasi distributor (nama, alamat, kontak).
+- FR-24 :Sistem harus menampilkan riwayat distribusi per distributor.
+
+

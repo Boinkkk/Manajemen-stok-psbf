@@ -15,7 +15,7 @@ public class AppUserDetails implements UserDetails {
         this.pengguna = pengguna;
     }
 
-    public int getUserId() {
+    public Long getUserId() {
         return pengguna.getId();
     }
 

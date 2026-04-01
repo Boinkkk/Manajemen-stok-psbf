@@ -38,7 +38,11 @@ const registerInitialState: RegisterFormState = {
   roleName: '',
 }
 
-export function LoginPage() {
+type LoginPageProps = {
+  onAuthenticated?: (session: LoginResponse) => void
+}
+
+export function LoginPage({ onAuthenticated }: LoginPageProps) {
   const [mode, setMode] = useState<AuthMode>('login')
   const [loginForm, setLoginForm] = useState<LoginFormState>(loginInitialState)
   const [registerForm, setRegisterForm] = useState<RegisterFormState>(
@@ -98,6 +102,7 @@ export function LoginPage() {
     localStorage.setItem('auth_token', result.token)
     localStorage.setItem('auth_user', JSON.stringify(result.user))
     setSession(result)
+    onAuthenticated?.(result)
   }
 
   const handleLoginSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -461,7 +466,7 @@ export function LoginPage() {
               API Target
             </p>
             <p className="mt-2 font-mono text-sm text-white/80">
-              {import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080'}
+              {import.meta.env.VITE_API_BASE_URL || 'http://localhost:8081'}
               {mode === 'login' ? '/api/auth/login' : '/api/auth/register'}
             </p>
             <p className="mt-4 text-sm leading-6 text-white/65">

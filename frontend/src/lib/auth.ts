@@ -32,7 +32,7 @@ export type RoleOption = {
 }
 
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL?.trim() || 'http://localhost:8080'
+  import.meta.env.VITE_API_BASE_URL?.trim() || 'http://localhost:8081'
 
 async function parseResponse<T>(
   response: Response,
@@ -101,4 +101,8 @@ export async function getRoles(): Promise<RoleOption[]> {
     response,
     'Daftar role tidak dapat dimuat.',
   )
+}
+
+export function getApiBaseUrl() {
+  return API_BASE_URL
 }

@@ -2,14 +2,14 @@ package PSBF.manajemen_stok.dto;
 
 public class UserProfileResponse {
 
-    private final Integer id;
+    private final Long id;
     private final String namaLengkap;
     private final String username;
     private final String email;
     private final String role;
     private final String status;
 
-    public UserProfileResponse(Integer id, String namaLengkap, String username, String email, String role, String status) {
+    public UserProfileResponse(Long id, String namaLengkap, String username, String email, String role, String status) {
         this.id = id;
         this.namaLengkap = namaLengkap;
         this.username = username;
@@ -18,7 +18,7 @@ public class UserProfileResponse {
         this.status = status;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
