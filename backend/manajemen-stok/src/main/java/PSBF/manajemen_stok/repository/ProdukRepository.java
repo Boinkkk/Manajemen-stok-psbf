@@ -22,4 +22,6 @@ public interface ProdukRepository extends JpaRepository<Produk, Long> {
     boolean existsByNamaProduk(String namaProduk);
 
     boolean existsByNamaProdukAndIdNot(String namaProduk, Long id);
+
+    List<Produk> findAllByKategoriId(Long kategoriId);
 }
