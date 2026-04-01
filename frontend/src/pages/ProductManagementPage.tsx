@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react'
 import {
+  createBatch,
+  createCategory,
+  createDistributor,
   createDistributionOrder,
   createIncomingStock,
   createOutgoingStock,
   createOutgoingStockFromOrder,
+  createProduct,
+  createSupplier,
+  createUnit,
   downloadDistributionReport,
   downloadStockReport,
   generateNotifications,
@@ -30,20 +36,27 @@ import {
   searchData,
   type AuditTrailItem,
   type Batch,
+  type BatchPayload,
   type Category,
+  type CategoryPayload,
   type DashboardSummary,
+  type Distributor,
   type DistributionOrder,
+  type DistributorPayload,
   type ExpiringBatch,
   type IncomingStock,
   type NotificationItem,
   type OutgoingStock,
   type Product,
+  type ProductPayload,
   type SearchResult,
   type SessionUser,
   type StockStatus,
   type Supplier,
+  type SupplierPayload,
   type SupplierTransaction,
   type Unit,
+  type UnitPayload,
 } from '../lib/product'
 
 type ProductManagementPageProps = {
@@ -79,6 +92,53 @@ const sections: Array<{ key: Section; label: string }> = [
   { key: 'search-filter', label: 'Pencarian & Filter Data' },
 ]
 
+const emptySupplierPayload: SupplierPayload = {
+  kodeSupplier: '',
+  namaSupplier: '',
+  alamat: '',
+  telepon: '',
+  email: '',
+  kontakPerson: '',
+}
+
+const emptyDistributorPayload: DistributorPayload = {
+  kodeDistributor: '',
+  namaDistributor: '',
+  alamat: '',
+  telepon: '',
+  email: '',
+  kontakPerson: '',
+}
+
+const emptyCategoryPayload: CategoryPayload = {
+  namaKategori: '',
+  deskripsi: '',
+}
+
+const emptyUnitPayload: UnitPayload = {
+  namaSatuan: '',
+  singkatan: '',
+}
+
+const emptyProductPayload: ProductPayload = {
+  kategoriId: 0,
+  satuanId: 0,
+  kodeProduk: '',
+  namaProduk: '',
+  hargaSatuan: 0,
+  stokTerkini: 0,
+  stokMinimum: 0,
+  deskripsi: '',
+}
+
+const emptyBatchPayload: BatchPayload = {
+  produkId: 0,
+  nomorBatch: '',
+  tanggalProduksi: '',
+  tanggalExpired: '',
+  keterangan: '',
+}
+
 function today() {
   return new Date().toISOString().slice(0, 10)
 }
@@ -105,12 +165,23 @@ export function ProductManagementPage({ token, user, onLogout }: ProductManageme
   const [products, setProducts] = useState<Product[]>([])
   const [batches, setBatches] = useState<Batch[]>([])
   const [suppliers, setSuppliers] = useState<Supplier[]>([])
-  const [distributors, setDistributors] = useState<any[]>([])
+  const [distributors, setDistributors] = useState<Distributor[]>([])
+
+  const [supplierForm, setSupplierForm] = useState<SupplierPayload>(emptySupplierPayload)
+  const [distributorForm, setDistributorForm] = useState<DistributorPayload>(
+    emptyDistributorPayload,
+  )
+  const [categoryForm, setCategoryForm] = useState<CategoryPayload>(emptyCategoryPayload)
+  const [unitForm, setUnitForm] = useState<UnitPayload>(emptyUnitPayload)
+  const [productForm, setProductForm] = useState<ProductPayload>(emptyProductPayload)
+  const [batchForm, setBatchForm] = useState<BatchPayload>(emptyBatchPayload)
 
   const [supplierId, setSupplierId] = useState<number | null>(null)
   const [supplierHistory, setSupplierHistory] = useState<SupplierTransaction[]>([])
   const [distributorId, setDistributorId] = useState<number | null>(null)
-  const [distributorHistory, setDistributorHistory] = useState<any[]>([])
+  const [distributorHistory, setDistributorHistory] = useState<
+    Array<{ nomorTransaksi: string; tanggalKeluar: string; namaPengguna: string }>
+  >([])
 
   const [incomingStocks, setIncomingStocks] = useState<IncomingStock[]>([])
   const [orders, setOrders] = useState<DistributionOrder[]>([])
@@ -259,6 +330,15 @@ export function ProductManagementPage({ token, user, onLogout }: ProductManageme
         produkId: current.produkId || prod[0]?.id || 0,
         batchId: current.batchId || bat[0]?.id || 0,
       }))
+      setProductForm((current) => ({
+        ...current,
+        kategoriId: current.kategoriId || cat[0]?.id || 0,
+        satuanId: current.satuanId || uni[0]?.id || 0,
+      }))
+      setBatchForm((current) => ({
+        ...current,
+        produkId: current.produkId || prod[0]?.id || 0,
+      }))
 
       if (canViewReports) {
         const [dashboardRows, stockReport, distributionReport] = await Promise.all([
@@ -297,6 +377,79 @@ export function ProductManagementPage({ token, user, onLogout }: ProductManageme
       .then(setDistributorHistory)
       .catch(showError)
   }, [distributorId, token])
+
+  const submitSupplier = async () => {
+    try {
+      await createSupplier(token, supplierForm)
+      showSuccess('Supplier berhasil ditambahkan.')
+      setSupplierForm(emptySupplierPayload)
+      await loadData()
+    } catch (reason) {
+      showError(reason)
+    }
+  }
+
+  const submitDistributor = async () => {
+    try {
+      await createDistributor(token, distributorForm)
+      showSuccess('Distributor berhasil ditambahkan.')
+      setDistributorForm(emptyDistributorPayload)
+      await loadData()
+    } catch (reason) {
+      showError(reason)
+    }
+  }
+
+  const submitCategory = async () => {
+    try {
+      await createCategory(token, categoryForm)
+      showSuccess('Kategori berhasil ditambahkan.')
+      setCategoryForm(emptyCategoryPayload)
+      await loadData()
+    } catch (reason) {
+      showError(reason)
+    }
+  }
+
+  const submitUnit = async () => {
+    try {
+      await createUnit(token, unitForm)
+      showSuccess('Satuan berhasil ditambahkan.')
+      setUnitForm(emptyUnitPayload)
+      await loadData()
+    } catch (reason) {
+      showError(reason)
+    }
+  }
+
+  const submitProduct = async () => {
+    try {
+      await createProduct(token, productForm)
+      showSuccess('Produk berhasil ditambahkan.')
+      setProductForm((current) => ({
+        ...emptyProductPayload,
+        kategoriId: current.kategoriId || categories[0]?.id || 0,
+        satuanId: current.satuanId || units[0]?.id || 0,
+      }))
+      await loadData()
+    } catch (reason) {
+      showError(reason)
+    }
+  }
+
+  const submitBatch = async () => {
+    try {
+      await createBatch(token, batchForm)
+      showSuccess('Batch berhasil ditambahkan.')
+      setBatchForm((current) => ({
+        ...emptyBatchPayload,
+        produkId: current.produkId || products[0]?.id || 0,
+      }))
+      await loadData()
+    } catch (reason) {
+      showError(reason)
+    }
+  }
 
   return (
     <main className="min-h-screen px-4 py-6 sm:px-6 lg:px-8">
@@ -339,6 +492,60 @@ export function ProductManagementPage({ token, user, onLogout }: ProductManageme
 
           {section === 'suppliers' ? (
             <section className="grid gap-6 xl:grid-cols-2">
+              <Card title="Tambah Supplier / Produsen">
+                <div className="grid gap-3 md:grid-cols-2">
+                  <Input
+                    label="Kode Supplier"
+                    value={supplierForm.kodeSupplier}
+                    onChange={(value) =>
+                      setSupplierForm((current) => ({ ...current, kodeSupplier: value }))
+                    }
+                  />
+                  <Input
+                    label="Nama Supplier"
+                    value={supplierForm.namaSupplier}
+                    onChange={(value) =>
+                      setSupplierForm((current) => ({ ...current, namaSupplier: value }))
+                    }
+                  />
+                  <Input
+                    label="Telepon"
+                    value={supplierForm.telepon}
+                    onChange={(value) =>
+                      setSupplierForm((current) => ({ ...current, telepon: value }))
+                    }
+                  />
+                  <Input
+                    label="Email"
+                    value={supplierForm.email}
+                    onChange={(value) =>
+                      setSupplierForm((current) => ({ ...current, email: value }))
+                    }
+                  />
+                  <Input
+                    label="Kontak Person"
+                    value={supplierForm.kontakPerson}
+                    onChange={(value) =>
+                      setSupplierForm((current) => ({ ...current, kontakPerson: value }))
+                    }
+                  />
+                  <Input
+                    label="Alamat"
+                    value={supplierForm.alamat}
+                    onChange={(value) =>
+                      setSupplierForm((current) => ({ ...current, alamat: value }))
+                    }
+                  />
+                </div>
+                <button
+                  type="button"
+                  disabled={!canMutate}
+                  onClick={() => void submitSupplier()}
+                  className="rounded-2xl bg-gold-500 px-4 py-3 text-sm font-semibold text-ink-950 disabled:opacity-50"
+                >
+                  Tambah Supplier
+                </button>
+              </Card>
               <Card title="Data Supplier">
                 <Table
                   headers={['Kode', 'Nama', 'Telepon']}
@@ -369,6 +576,60 @@ export function ProductManagementPage({ token, user, onLogout }: ProductManageme
 
           {section === 'distributors' ? (
             <section className="grid gap-6 xl:grid-cols-2">
+              <Card title="Tambah Distributor / Agen">
+                <div className="grid gap-3 md:grid-cols-2">
+                  <Input
+                    label="Kode Distributor"
+                    value={distributorForm.kodeDistributor}
+                    onChange={(value) =>
+                      setDistributorForm((current) => ({ ...current, kodeDistributor: value }))
+                    }
+                  />
+                  <Input
+                    label="Nama Distributor"
+                    value={distributorForm.namaDistributor}
+                    onChange={(value) =>
+                      setDistributorForm((current) => ({ ...current, namaDistributor: value }))
+                    }
+                  />
+                  <Input
+                    label="Telepon"
+                    value={distributorForm.telepon}
+                    onChange={(value) =>
+                      setDistributorForm((current) => ({ ...current, telepon: value }))
+                    }
+                  />
+                  <Input
+                    label="Email"
+                    value={distributorForm.email}
+                    onChange={(value) =>
+                      setDistributorForm((current) => ({ ...current, email: value }))
+                    }
+                  />
+                  <Input
+                    label="Kontak Person"
+                    value={distributorForm.kontakPerson}
+                    onChange={(value) =>
+                      setDistributorForm((current) => ({ ...current, kontakPerson: value }))
+                    }
+                  />
+                  <Input
+                    label="Alamat"
+                    value={distributorForm.alamat}
+                    onChange={(value) =>
+                      setDistributorForm((current) => ({ ...current, alamat: value }))
+                    }
+                  />
+                </div>
+                <button
+                  type="button"
+                  disabled={!canMutate}
+                  onClick={() => void submitDistributor()}
+                  className="rounded-2xl bg-gold-500 px-4 py-3 text-sm font-semibold text-ink-950 disabled:opacity-50"
+                >
+                  Tambah Distributor
+                </button>
+              </Card>
               <Card title="Data Distributor">
                 <Table
                   headers={['Kode', 'Nama', 'Telepon']}
@@ -407,7 +668,31 @@ export function ProductManagementPage({ token, user, onLogout }: ProductManageme
 
           {section === 'master-data' ? (
             <section className="grid gap-6 xl:grid-cols-2">
-              <Card title="Kategori">
+              <Card title="Tambah Kategori">
+                <div className="grid gap-3">
+                  <Input
+                    label="Nama Kategori"
+                    value={categoryForm.namaKategori}
+                    onChange={(value) =>
+                      setCategoryForm((current) => ({ ...current, namaKategori: value }))
+                    }
+                  />
+                  <Input
+                    label="Deskripsi"
+                    value={categoryForm.deskripsi}
+                    onChange={(value) =>
+                      setCategoryForm((current) => ({ ...current, deskripsi: value }))
+                    }
+                  />
+                </div>
+                <button
+                  type="button"
+                  disabled={!canMutate}
+                  onClick={() => void submitCategory()}
+                  className="rounded-2xl bg-gold-500 px-4 py-3 text-sm font-semibold text-ink-950 disabled:opacity-50"
+                >
+                  Tambah Kategori
+                </button>
                 <Table
                   headers={['Nama', 'Deskripsi']}
                   loading={loading}
@@ -415,7 +700,31 @@ export function ProductManagementPage({ token, user, onLogout }: ProductManageme
                   emptyMessage="Belum ada kategori."
                 />
               </Card>
-              <Card title="Satuan">
+              <Card title="Tambah Satuan">
+                <div className="grid gap-3">
+                  <Input
+                    label="Nama Satuan"
+                    value={unitForm.namaSatuan}
+                    onChange={(value) =>
+                      setUnitForm((current) => ({ ...current, namaSatuan: value }))
+                    }
+                  />
+                  <Input
+                    label="Singkatan"
+                    value={unitForm.singkatan}
+                    onChange={(value) =>
+                      setUnitForm((current) => ({ ...current, singkatan: value }))
+                    }
+                  />
+                </div>
+                <button
+                  type="button"
+                  disabled={!canMutate}
+                  onClick={() => void submitUnit()}
+                  className="rounded-2xl bg-gold-500 px-4 py-3 text-sm font-semibold text-ink-950 disabled:opacity-50"
+                >
+                  Tambah Satuan
+                </button>
                 <Table
                   headers={['Nama', 'Singkatan']}
                   loading={loading}
@@ -428,7 +737,82 @@ export function ProductManagementPage({ token, user, onLogout }: ProductManageme
 
           {section === 'products' ? (
             <section className="grid gap-6 xl:grid-cols-2">
-              <Card title="Produk">
+              <Card title="Tambah Produk">
+                <div className="grid gap-3 md:grid-cols-2">
+                  <Select
+                    label="Kategori"
+                    value={String(productForm.kategoriId)}
+                    onChange={(value) =>
+                      setProductForm((current) => ({ ...current, kategoriId: Number(value) }))
+                    }
+                    options={categories.map((item) => ({
+                      value: String(item.id),
+                      label: item.namaKategori,
+                    }))}
+                  />
+                  <Select
+                    label="Satuan"
+                    value={String(productForm.satuanId)}
+                    onChange={(value) =>
+                      setProductForm((current) => ({ ...current, satuanId: Number(value) }))
+                    }
+                    options={units.map((item) => ({
+                      value: String(item.id),
+                      label: `${item.namaSatuan} (${item.singkatan})`,
+                    }))}
+                  />
+                  <Input
+                    label="Kode Produk"
+                    value={productForm.kodeProduk}
+                    onChange={(value) =>
+                      setProductForm((current) => ({ ...current, kodeProduk: value }))
+                    }
+                  />
+                  <Input
+                    label="Nama Produk"
+                    value={productForm.namaProduk}
+                    onChange={(value) =>
+                      setProductForm((current) => ({ ...current, namaProduk: value }))
+                    }
+                  />
+                  <NumberInput
+                    label="Harga Satuan"
+                    step="0.01"
+                    value={productForm.hargaSatuan}
+                    onChange={(value) =>
+                      setProductForm((current) => ({ ...current, hargaSatuan: Number(value) }))
+                    }
+                  />
+                  <NumberInput
+                    label="Stok Terkini"
+                    value={productForm.stokTerkini}
+                    onChange={(value) =>
+                      setProductForm((current) => ({ ...current, stokTerkini: Number(value) }))
+                    }
+                  />
+                  <NumberInput
+                    label="Stok Minimum"
+                    value={productForm.stokMinimum}
+                    onChange={(value) =>
+                      setProductForm((current) => ({ ...current, stokMinimum: Number(value) }))
+                    }
+                  />
+                  <Input
+                    label="Deskripsi"
+                    value={productForm.deskripsi}
+                    onChange={(value) =>
+                      setProductForm((current) => ({ ...current, deskripsi: value }))
+                    }
+                  />
+                </div>
+                <button
+                  type="button"
+                  disabled={!canMutate}
+                  onClick={() => void submitProduct()}
+                  className="rounded-2xl bg-gold-500 px-4 py-3 text-sm font-semibold text-ink-950 disabled:opacity-50"
+                >
+                  Tambah Produk
+                </button>
                 <Table
                   headers={['Kode', 'Nama', 'Kategori', 'Stok']}
                   loading={loading}
@@ -441,7 +825,56 @@ export function ProductManagementPage({ token, user, onLogout }: ProductManageme
                   emptyMessage="Belum ada produk."
                 />
               </Card>
-              <Card title="Batch">
+              <Card title="Tambah Batch">
+                <div className="grid gap-3">
+                  <Select
+                    label="Produk"
+                    value={String(batchForm.produkId)}
+                    onChange={(value) =>
+                      setBatchForm((current) => ({ ...current, produkId: Number(value) }))
+                    }
+                    options={products.map((item) => ({
+                      value: String(item.id),
+                      label: `${item.kodeProduk} - ${item.namaProduk}`,
+                    }))}
+                  />
+                  <Input
+                    label="Nomor Batch"
+                    value={batchForm.nomorBatch}
+                    onChange={(value) =>
+                      setBatchForm((current) => ({ ...current, nomorBatch: value }))
+                    }
+                  />
+                  <DateInput
+                    label="Tanggal Produksi"
+                    value={batchForm.tanggalProduksi}
+                    onChange={(value) =>
+                      setBatchForm((current) => ({ ...current, tanggalProduksi: value }))
+                    }
+                  />
+                  <DateInput
+                    label="Tanggal Expired"
+                    value={batchForm.tanggalExpired}
+                    onChange={(value) =>
+                      setBatchForm((current) => ({ ...current, tanggalExpired: value }))
+                    }
+                  />
+                  <Input
+                    label="Keterangan"
+                    value={batchForm.keterangan}
+                    onChange={(value) =>
+                      setBatchForm((current) => ({ ...current, keterangan: value }))
+                    }
+                  />
+                </div>
+                <button
+                  type="button"
+                  disabled={!canMutate}
+                  onClick={() => void submitBatch()}
+                  className="rounded-2xl bg-gold-500 px-4 py-3 text-sm font-semibold text-ink-950 disabled:opacity-50"
+                >
+                  Tambah Batch
+                </button>
                 <Table
                   headers={['Produk', 'Batch', 'Expired']}
                   loading={loading}
@@ -1453,8 +1886,26 @@ function Table({
   emptyMessage: string
   loading: boolean
 }) {
+  const pageSize = 10
+  const [page, setPage] = useState(1)
+  const totalPages = Math.max(1, Math.ceil(rows.length / pageSize))
+  const startIndex = (page - 1) * pageSize
+  const endIndex = Math.min(startIndex + pageSize, rows.length)
+  const visibleRows = rows.slice(startIndex, endIndex)
+
+  useEffect(() => {
+    setPage(1)
+  }, [rows.length, loading, headers.length])
+
+  useEffect(() => {
+    if (page > totalPages) {
+      setPage(totalPages)
+    }
+  }, [page, totalPages])
+
   return (
-    <div className="overflow-hidden rounded-2xl border border-ink-900/10">
+    <div className="space-y-3">
+      <div className="overflow-hidden rounded-2xl border border-ink-900/10">
       <div className="overflow-x-auto">
         <table className="min-w-full border-collapse text-sm">
           <thead className="bg-sand-50 text-left text-ink-700">
@@ -1480,8 +1931,8 @@ function Table({
                 </td>
               </tr>
             ) : (
-              rows.map((row, rowIndex) => (
-                <tr key={rowIndex} className="border-t border-ink-900/10">
+              visibleRows.map((row, rowIndex) => (
+                <tr key={`${startIndex + rowIndex}`} className="border-t border-ink-900/10">
                   {row.map((cell, cellIndex) => (
                     <td key={cellIndex} className="px-4 py-3 text-ink-900">
                       {cell}
@@ -1493,6 +1944,35 @@ function Table({
           </tbody>
         </table>
       </div>
+      </div>
+      {!loading && rows.length > 0 ? (
+        <div className="flex items-center justify-between gap-2 text-xs text-ink-700">
+          <span>
+            Menampilkan {startIndex + 1}-{endIndex} dari {rows.length} data
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPage((current) => Math.max(1, current - 1))}
+              disabled={page === 1}
+              className="rounded-lg border border-ink-900/10 px-3 py-1.5 font-semibold disabled:opacity-50"
+            >
+              Sebelumnya
+            </button>
+            <span>
+              Halaman {page} / {totalPages}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
+              disabled={page >= totalPages}
+              className="rounded-lg border border-ink-900/10 px-3 py-1.5 font-semibold disabled:opacity-50"
+            >
+              Selanjutnya
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }
