@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Instrument Sans", "Segoe UI", sans-serif;
+  --font-serif: "DM Serif Display", Georgia, serif;
+  --color-ink-950: #0f1720;
+  --color-ink-900: #17212b;
+  --color-ink-700: #385062;
+  --color-sand-50: #f7f1e8;
+  --color-sand-100: #efe4d2;
+  --color-gold-400: #d8ab56;
+  --color-gold-500: #c88f2c;
+  --color-emerald-500: #1f8f66;
+}
+
+:root {
+  color: #17212b;
+  background: #f7f1e8;
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  background:
+    radial-gradient(circle at top left, rgba(200, 143, 44, 0.16), transparent 30%),
+    radial-gradient(circle at right, rgba(31, 143, 102, 0.14), transparent 24%),
+    linear-gradient(135deg, #f7f1e8 0%, #fbf8f2 45%, #efe4d2 100%);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+#root {
+  min-height: 100vh;
+}
